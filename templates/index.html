@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KJSIT Campus FAQ Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar: Indexed Official Documents -->
+        <aside class="sidebar" aria-label="Official College Documents">
+            <div class="brand-card">
+                <div class="brand-badge">KJSIT</div>
+                <div>
+                    <h2>Official Knowledge Base</h2>
+                    <p class="brand-sub">K. J. Somaiya Institute of Technology</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Available Documents ({{ documents|length }})</h3>
+                {% if documents %}
+                <ul class="doc-list">
+                    {% for doc in documents %}
+                    <li class="doc-item">
+                        <span class="doc-icon" aria-hidden="true">&#128196;</span>
+                        <div class="doc-meta">
+                            <span class="doc-name" title="{{ doc.filename }}">{{ doc.filename }}</span>
+                            <span class="doc-stats">{{ doc.pages_indexed }} pages &bull; {{ doc.chunks }} chunks</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-docs">No indexed PDF documents found in <code>data/college_documents/</code>.</p>
+                {% endif %}
+            </div>
+
+            {% if unreadable_files %}
+            <div class="sidebar-warning" role="alert">
+                <strong>Unreadable PDFs Detected:</strong>
+                <ul>
+                    {% for item in unreadable_files %}
+                    <li>{{ item.filename }}: {{ item.reason }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="sidebar-footer">
+                <p>
+                    <strong>Note:</strong> This assistant answers strictly from the official KJSIT documents listed above.
+                    Please verify official academic or administrative decisions with the concerned KJSIT office.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main Chat Panel -->
+        <main class="chat-panel">
+            <header class="chat-header">
+                <div class="header-title-group">
+                    <div class="mobile-badge">KJSIT</div>
+                    <div>
+                        <h1>KJSIT Campus FAQ Assistant</h1>
+                        <p class="subtitle">Ask questions about KJSIT attendance, exams, library, transcripts, academic calendar &amp; student policies</p>
+                    </div>
+                </div>
+                <button id="clear-chat-btn" class="btn-secondary" type="button" title="Clear conversation">
+                    Clear Chat
+                </button>
+            </header>
+
+            {% if not groq_configured %}
+            <div class="config-banner" role="alert">
+                <strong>API Key Required:</strong> <code>GROQ_API_KEY</code> is not set in <code>.env</code>. Add your Groq API key and restart the server to generate answers.
+            </div>
+            {% endif %}
+
+            <!-- Chat Message Stream -->
+            <section id="chat-messages" class="chat-messages" aria-live="polite">
+                <div class="message bot-message welcome-message">
+                    <div class="avatar bot-avatar" aria-hidden="true">AI</div>
+                    <div class="message-body">
+                        <div class="message-bubble">
+                            <p>
+                                Welcome to the <strong>KJSIT Campus FAQ Assistant</strong>!
+                                I answer your questions using only the official KJSIT documents loaded in this system.
+                            </p>
+                            <p class="welcome-hint">Try one of these questions or type your own below:</p>
+                            <div class="suggested-questions" id="suggested-questions">
+                                <button type="button" class="suggestion-chip">What is the minimum attendance requirement?</button>
+                                <button type="button" class="suggestion-chip">What are the library timings?</button>
+                                <button type="button" class="suggestion-chip">What is the examination passing criteria for UG B.Tech?</button>
+                                <button type="button" class="suggestion-chip">How do I apply for a transcript and what are the charges?</button>
+                                <button type="button" class="suggestion-chip">When is the academic calendar scheduled for AY 2025-26?</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div id="loading-indicator" class="loading-indicator hidden" aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Searching official KJSIT documents and generating answer...</span>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+            <!-- Input Area -->
+            <form id="chat-form" class="chat-input-form" autocomplete="off">
+                <label for="question-input" class="sr-only">Ask a question about KJSIT</label>
+                <input
+                    id="question-input"
+                    type="text"
+                    placeholder="Ask a question about KJSIT policies, exams, library, or calendar..."
+                    maxlength="1000"
+                    required
+                />
+                <button id="send-btn" class="btn-primary" type="submit">
+                    Send
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

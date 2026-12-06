@@ -1,0 +1,20 @@
+# Environment variables
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Vector database (regenerated from PDFs in data/college_documents/)
+vectorstore/
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
